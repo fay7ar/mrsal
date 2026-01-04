@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مرسال للحلول التقنية | أنظمة طلبات المطاعم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+    <style>
+        :root {
+            --soft-blue: #d1e3f0;
+            --dark-blue: #4a7c9a;
+            --soft-yellow: #fdf5e6;
+            --accent-yellow: #f4d03f;
+            --text-color: #333;
+            --gray-bg: #f5f5f5;
+            --gray-border: #ddd;
+            --gray-text: #666;
+            --success-green: #28a745;
+            --warning-orange: #fd7e14;
+            --whatsapp-green: #25D366;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #fff;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--soft-blue);
+            padding: 20px 0;
+            text-align: center;
+            border-bottom: 3px solid var(--accent-yellow);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--soft-blue) 0%, var(--soft-yellow) 100%);
+            padding: 80px 20px;
+            text-align: center;
+        }
+
+        .hero h1 { font-size: 2.5rem; color: var(--dark-blue); margin-bottom: 10px; }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 50px 20px;
+            flex-wrap: wrap;
+        }
+
+        .feature-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            width: 250px;
+            text-align: center;
+            border: 1px solid var(--soft-blue);
+        }
+
+        .demo-section {
+            background-color: var(--gray-bg);
+            padding: 80px 20px;
+            text-align: center;
+        }
+
+        .demo-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .live-preview {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .preview-box {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            border: 2px solid var(--gray-border);
+        }
+
+        .pricing-section { background-color: var(--soft-yellow); padding: 80px 20px; text-align: center; }
+        .pricing-container { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; margin-top: 40px; }
+        .price-card { background: #fff; border-radius: 15px; padding: 40px 30px; width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-top: 5px solid var(--dark-blue); }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--dark-blue);
+            color: #fff;
+            padding: 12px 35px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .btn-success { background-color: var(--success-green); }
+        .btn-whatsapp { background-color: var(--whatsapp-green); }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+        }
+
+        .form-group { margin-bottom: 15px; text-align: right; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; }
+
+        .iban-box { background: var(--soft-yellow); padding: 10px; border-radius: 8px; margin: 15px 0; border: 2px dashed var(--accent-yellow); }
+
+        .demo-btn {
+            padding: 12px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            color: white;
+        }
+        .admin-demo { background: var(--dark-blue); }
+        .customer-demo { background: var(--success-green); }
+
+        footer { background-color: var(--dark-blue); color: #fff; text-align: center; padding: 40px 20px; }
+
+        @media (max-width: 768px) {
+            .pricing-container, .features, .live-preview { flex-direction: column; align-items: center; }
+            .price-card, .feature-card, .preview-box { width: 100%; max-width: 350px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <h2 style="margin:0; color: var(--dark-blue);">مرسال للحلول التقنية</h2>
+            <p style="margin:5px 0 0 0; opacity: 0.8;">أنظمة طلبات المطاعم والكوفي شوب</p>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>نظام طلبات متكامل لمطعمك</h1>
+        <p>ابدأ بمشروعك الرقمي اليوم مع واجهة عملاء متطورة ولوحة تحكم احترافية.</p>
+        <button class="btn btn-success" onclick="showSubscriptionModal('dashboard')">اشترك الآن</button>
+        <a href="#demo" class="btn" style="margin-right: 10px;">جرب النظام</a>
+    </section>
+
+    <section class="features">
+        <div class="feature-card"><h3>📱 واجهة عملاء</h3><p>تجربة طلب سلسة وسريعة لزبائنك.</p></div>
+        <div class="feature-card"><h3>💼 لوحة تحكم</h3><p>إدارة كاملة للمنيو والطلبات والتقارير.</p></div>
+        <div class="feature-card"><h3>💰 دفع آمن</h3><p>نظام تتبع التحويلات والطلبات بدقة.</p></div>
+    </section>
+
+    <section class="demo-section" id="demo">
+        <div class="demo-container">
+            <h2 style="color: var(--dark-blue);">جرب النظام الآن</h2>
+            <p style="color: var(--gray-text);">اختر الواجهة التي ترغب في استعراضها:</p>
+            
+            <div class="live-preview">
+                <div class="preview-box">
+                    <h4>👨‍🍳 لوحة التحكم الإدارية</h4>
+                    <p style="font-size: 14px; color: var(--gray-text); height: 60px;">لمتابعة الطلبات، إضافة الأصناف، وعرض التقارير اليومية.</p>
+                    <a href="https://fay7ar.github.io/bita-2/" class="demo-btn admin-demo">دخول لوحة التحكم</a>
+                </div>
+                
+                <div class="preview-box">
+                    <h4>👥 موقع طلبات الزبائن</h4>
+                    <p style="font-size: 14px; color: var(--gray-text); height: 60px;">الواجهة التي يتصفحها الزبون لطلب وجباته المفضلة.</p>
+                    <a href="https://fay7ar.github.io/beta-1/" class="demo-btn customer-demo">دخول موقع الزبائن</a>
+                </div>
+            </div>
+            <p style="margin-top: 20px; font-size: 13px; color: #888;">* عند الدخول للتجربة، يمكنك استخدام زر "الرجوع" في هاتفك للعودة هنا.</p>
+        </div>
+    </section>
+
+    <section class="pricing-section" id="pricing">
+        <h2 style="color: var(--dark-blue);">باقات الاشتراك</h2>
+        <div class="pricing-container">
+            <div class="price-card">
+                <h3>باقة واتساب</h3>
+                <div style="font-size: 24px; font-weight: bold; margin: 15px 0;">200 دينار / شهرياً</div>
+                <ul style="text-align: right; list-style: none; padding: 0;">
+                    <li>✓ نظام إدارة طلبات متكامل</li>
+                    <li>✓ الطلبات تصل للواتساب مباشرة</li>
+                    <li>✓ لوحة تحكم للمنتجات</li>
+                </ul>
+                <button class="btn btn-whatsapp" onclick="showSubscriptionModal('whatsapp')" style="width: 100%;">اشترك الآن</button>
+            </div>
+
+            <div class="price-card" style="border-top-color: var(--success-green);">
+                <h3>باقة لوحة التحكم</h3>
+                <div style="font-size: 24px; font-weight: bold; margin: 15px 0;">300 دينار / شهرياً</div>
+                <ul style="text-align: right; list-style: none; padding: 0;">
+                    <li>✓ نظام إدارة طلبات متكامل</li>
+                    <li>✓ استلام الطلبات على لوحة التحكم</li>
+                    <li>✓ لوحة تحكم للمنتجات</li>
+                    <li>✓ حفظ بيانات الطلبات</li>
+                </ul>
+                <button class="btn btn-success" onclick="showSubscriptionModal('dashboard')" style="width: 100%;">اشترك الآن</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="modal" id="subscriptionModal">
+        <div class="modal-content">
+            <h3 style="text-align: center; color: var(--dark-blue);">نموذج الاشتراك</h3>
+            <form id="subscriptionForm">
+                <input type="hidden" id="subscriptionType">
+                <div class="form-group"><label>اسم المطعم/المشروع *</label><input type="text" id="subProjectName" required></div>
+                <div class="form-group"><label>رقم الهاتف *</label><input type="tel" id="subPhone" required></div>
+                <div class="form-group"><label>البريد الإلكتروني *</label><input type="email" id="subEmail" required></div>
+                
+                <div class="iban-box">
+                    <strong>💰 بيانات الدفع:</strong><br>
+                    IBAN: <code style="background: #fff; padding: 2px 5px;">LY92007029010430006023</code><br>
+                    المبلغ: <span id="packagePrice">300</span> دينار
+                </div>
+                
+                <div class="form-group"><label>رقم مرجع التحويل *</label><input type="text" id="paymentRef" required></div>
+                <button type="submit" class="btn btn-success" style="width: 100%;">إرسال الطلب</button>
+                <button type="button" class="btn" onclick="closeModal()" style="width: 100%; margin-top: 10px; background: #ccc;">إلغاء</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="successModal">
+        <div class="modal-content" style="text-align: center;">
+            <div style="font-size: 50px; color: var(--success-green);">✓</div>
+            <h3>تم استلام طلبك!</h3>
+            <p>سيتم معالجة اشتراكك وتفعيل النظام خلال 24 ساعة.</p>
+            <button class="btn" onclick="location.reload()">إغلاق</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>مرسال للحلول التقنية &copy; 2026</p>
+        <p>دعم فني: 218928666754+</p>
+    </footer>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAq2G3dh6WarRBzNc8VJOSNeOu2FJpaLOM",
+            authDomain: "hendam-ly.firebaseapp.com",
+            databaseURL: "https://hendam-ly-default-rtdb.firebaseio.com",
+            projectId: "hendam-ly",
+            storageBucket: "hendam-ly.firebasestorage.app",
+            messagingSenderId: "277250592964",
+            appId: "1:277250592964:web:0688e38f37d1f0282fb991"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        function showSubscriptionModal(type) {
+            document.getElementById('subscriptionType').value = type;
+            document.getElementById('packagePrice').innerText = (type === 'whatsapp' ? '200' : '300');
+            document.getElementById('subscriptionModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('subscriptionModal').style.display = 'none';
+        }
+
+        document.getElementById('subscriptionForm').onsubmit = function(e) {
+            e.preventDefault();
+            const data = {
+                projectName: document.getElementById('subProjectName').value,
+                phone: document.getElementById('subPhone').value,
+                email: document.getElementById('subEmail').value,
+                paymentRef: document.getElementById('paymentRef').value,
+                package: document.getElementById('subscriptionType').value,
+                createdAt: Date.now()
+            };
+
+            db.ref('subscriptions').push(data).then(() => {
+                // WhatsApp notification
+                const msg = encodeURIComponent(`*طلب اشتراك جديد*\nالمطعم: ${data.projectName}\nالباقة: ${data.package}\nالمرجع: ${data.paymentRef}`);
+                window.open(`https://wa.me/218928666754?text=${msg}`, '_blank');
+                
+                document.getElementById('subscriptionModal').style.display = 'none';
+                document.getElementById('successModal').style.display = 'flex';
+            });
+        };
+    </script>
+</body>
+</html>
